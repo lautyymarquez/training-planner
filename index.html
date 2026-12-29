@@ -746,6 +746,8 @@ input:focus,select:focus,textarea:focus {
 
  <button data-page="ejercicios">Ejercicios</button>
 
+<button data-page="funcional">Funcional</button>
+
  <button data-page="estadisticas">Estadísticas</button>
 
  <button data-page="herramientas">Herramientas</button>
@@ -765,13 +767,11 @@ input:focus,select:focus,textarea:focus {
 /* DATOS Y COMPATIBILIDAD */
 
 const KEYS={
-
  plans:"tp_training_planner_v1",
-
  exercises:"tp_custom_exercises_v1",
-
- clients:"tp_clients_v1"
-
+ clients:"tp_clients_v1",
+ functionalExercises:"tp_functional_exercises_v1",
+ functionalClasses:"tp_functional_classes_v1"
 };
 
 const read=(key,fallback)=>{
@@ -786,11 +786,17 @@ let customExercises=read(KEYS.exercises,[]);
 
 let clients=read(KEYS.clients,[]);
 
+let functionalExercises=read(KEYS.functionalExercises,[]);
+let functionalClasses=read(KEYS.functionalClasses,[]);
+
 if(!Array.isArray(plans))plans=[];
 
 if(!Array.isArray(customExercises))customExercises=[];
 
 if(!Array.isArray(clients))clients=[];
+
+if(!Array.isArray(functionalExercises))functionalExercises=[];
+if(!Array.isArray(functionalClasses))functionalClasses=[];
 
 let page="inicio",selectedPlan=null,selectedClient=null,editingSession=null;
 
@@ -851,39 +857,11 @@ const save=()=>{
 
  localStorage.setItem(KEYS.clients,JSON.stringify(clients));
 
+ localStorage.setItem(KEYS.functionalExercises,JSON.stringify(functionalExercises));
+
+ localStorage.setItem(KEYS.functionalClasses,JSON.stringify(functionalClasses));
+
 };
-
-const fmt=n=>Number(n||0).toLocaleString("es-AR",{maximumFractionDigits:1});
-
-const dateNow=()=>new Date().toISOString().slice(0,10);
-
-const getPlan=id=>plans.find(p=>p.id===id);
-
-const getClient=id=>clients.find(c=>c.id===id);
-
-const clone=data=>JSON.parse(JSON.stringify(data));
-
-function normalize(){
-
- plans.forEach(p=>{
-
-  p.id=p.id||uid();p.days=Array.isArray(p.days)?p.days:[];
-
-  p.days.forEach(d=>{
-
-   d.id=d.id||uid();d.exercises=Array.isArray(d.exercises)?d.exercises:[];
-
-   d.exercises.forEach(e=>{
-
-    e.id=e.id||uid();e.series=Array.isArray(e.series)?e.series:[];
-
-    e.series=e.series.map(s=>({...s,type:s.type||"Efectiva"}));
-
-   });
-
-  });
-
- });
 
  clients.forEach(c=>{
   c.id=c.id||uid();
@@ -1010,7 +988,16 @@ function render(){
 
  const root=document.getElementById("app");
 
- const pages={inicio,planes:pagePlans,clientes:pageClients,ejercicios:pageExercises,estadisticas,herramientas,datos};
+ const pages={
+ inicio,
+ planes:pagePlans,
+ clientes:pageClients,
+ ejercicios:pageExercises,
+ funcional:pageFunctional,
+ estadisticas,
+ herramientas,
+ datos
+};
 
  root.innerHTML=(pages[page]||inicio)();
 
@@ -3860,6 +3847,697 @@ if(b.dataset.action==="library-create-plan"){
 });
 
 
+/* ==========================================
+   TP TRAINING PLANNER - MODULO FUNCIONAL
+========================================== */
+
+const functionalCategories = [
+ "Fuerza",
+ "Potencia",
+ "Pliometría",
+ "Coordinación",
+ "Velocidad",
+ "Resistencia",
+ "Acondicionamiento",
+ "Movilidad",
+ "Estabilidad",
+ "Zona media",
+ "Locomoción",
+ "Combinaciones"
+];
+
+const functionalEquipment = [
+ "Peso corporal",
+ "Mancuernas",
+ "Barra",
+ "Discos",
+ "Kettlebell",
+ "Bandas elásticas",
+ "Conos",
+ "Escalera de coordinación",
+ "Cajón",
+ "Pelota medicinal",
+ "Cuerda",
+ "Otros"
+];
+
+const functionalMethods = [
+ "Libre",
+ "Por repeticiones",
+ "Circuito",
+ "40/20",
+ "30/30",
+ "Tabata",
+ "EMOM",
+ "AMRAP",
+ "FOR TIME",
+ "Intervalos personalizados"
+];
+
+const functionalBlockTypes = [
+ "Entrada en calor",
+ "Bloque principal",
+ "Complementario",
+ "Zona media",
+ "Vuelta a la calma"
+];
+
+/* BIBLIOTECA FUNCIONAL INICIAL */
+
+const defaultFunctionalExercises = [
+ {name:"Sentadilla libre",category:"Fuerza",equipment:"Peso corporal",level:"Principiante",pattern:"Dominante de rodilla"},
+ {name:"Sentadilla con salto",category:"Pliometría",equipment:"Peso corporal",level:"Intermedio",pattern:"Salto"},
+ {name:"Estocada hacia adelante",category:"Fuerza",equipment:"Peso corporal",level:"Principiante",pattern:"Unilateral"},
+ {name:"Estocada hacia atrás",category:"Fuerza",equipment:"Peso corporal",level:"Principiante",pattern:"Unilateral"},
+ {name:"Estocada lateral",category:"Fuerza",equipment:"Peso corporal",level:"Intermedio",pattern:"Unilateral"},
+ {name:"Estocada adelante + lateral",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Combinado"},
+ {name:"Sentadilla + estocada atrás",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Combinado"},
+ {name:"Estocada + elevación de rodilla",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Combinado"},
+ {name:"Peso muerto rumano",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Bisagra de cadera"},
+ {name:"Puente de glúteos",category:"Fuerza",equipment:"Peso corporal",level:"Principiante",pattern:"Dominante de cadera"},
+ {name:"Puente + abducción",category:"Combinaciones",equipment:"Banda elástica",level:"Intermedio",pattern:"Combinado"},
+ {name:"Flexiones de brazos",category:"Fuerza",equipment:"Peso corporal",level:"Intermedio",pattern:"Empuje horizontal"},
+ {name:"Flexión + toque de hombros",category:"Combinaciones",equipment:"Peso corporal",level:"Avanzado",pattern:"Combinado"},
+ {name:"Plancha frontal",category:"Zona media",equipment:"Peso corporal",level:"Principiante",pattern:"Anti-extensión"},
+ {name:"Plancha lateral",category:"Zona media",equipment:"Peso corporal",level:"Intermedio",pattern:"Estabilidad"},
+ {name:"Dead bug",category:"Zona media",equipment:"Peso corporal",level:"Principiante",pattern:"Estabilidad"},
+ {name:"Bird dog",category:"Estabilidad",equipment:"Peso corporal",level:"Principiante",pattern:"Coordinación"},
+ {name:"Mountain climbers",category:"Acondicionamiento",equipment:"Peso corporal",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Burpee",category:"Acondicionamiento",equipment:"Peso corporal",level:"Avanzado",pattern:"Cuerpo completo"},
+ {name:"Desplazamiento lateral",category:"Coordinación",equipment:"Peso corporal",level:"Principiante",pattern:"Locomoción"},
+ {name:"Skipping",category:"Coordinación",equipment:"Peso corporal",level:"Principiante",pattern:"Locomoción"},
+ {name:"Salto en el lugar",category:"Pliometría",equipment:"Peso corporal",level:"Principiante",pattern:"Salto"},
+ {name:"Sentadilla + press",category:"Combinaciones",equipment:"Mancuernas",level:"Intermedio",pattern:"Combinado"},
+ {name:"Remo con mancuerna",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Tracción horizontal"},
+ {name:"Thruster",category:"Potencia",equipment:"Mancuernas",level:"Avanzado",pattern:"Combinado"}
+];
+
+/* EJERCICIOS DISPONIBLES */
+
+function allFunctionalExercises(){
+
+ return [
+  ...defaultFunctionalExercises.map((e,i)=>({
+   ...e,
+   id:"functional-default-"+i,
+   custom:false
+  })),
+  ...functionalExercises
+ ];
+
+}
+
+/* PÁGINA PRINCIPAL */
+
+function pageFunctional(){
+
+ return `
+ ${pageTitle("Entrenamiento funcional","PLANIFICACIÓN Y DISEÑO DE CLASES")}
+
+ <div class="grid">
+
+  <div class="card">
+   <div class="statlabel">Biblioteca</div>
+   <div class="stat">${allFunctionalExercises().length}</div>
+   <p>Ejercicios disponibles</p>
+   <button class="btn secondary"
+    data-action="functional-library">
+    Abrir biblioteca
+   </button>
+  </div>
+
+  <div class="card">
+   <div class="statlabel">Clases guardadas</div>
+   <div class="stat">${functionalClasses.length}</div>
+   <p>Clases diseñadas</p>
+   <button class="btn"
+    data-action="functional-new-class">
+    Crear clase
+   </button>
+  </div>
+
+ </div>
+
+ <div class="card">
+  <h2>Centro de planificación</h2>
+  <p>Diseñá clases completas, organizá bloques de trabajo y combiná diferentes métodos de entrenamiento.</p>
+
+  <button class="btn"
+   data-action="functional-new-class">
+   + Nueva clase
+  </button>
+
+  <button class="btn secondary"
+   data-action="functional-library">
+   Biblioteca de ejercicios
+  </button>
+ </div>
+
+ <div class="card">
+  <h2>Mis clases</h2>
+
+  ${
+   functionalClasses.length
+   ?functionalClasses.map(c=>`
+    <div class="exercise">
+     <div class="between">
+      <b>${esc(c.name)}</b>
+      <span class="pill">${esc(c.duration||"Sin duración")} min</span>
+     </div>
+     <p>${(c.blocks||[]).length} bloques</p>
+     <button class="btn secondary"
+      data-action="functional-edit-class"
+      data-id="${esc(c.id)}">
+      Abrir clase
+     </button>
+    </div>
+   `).join("")
+   :`<div class="empty">Todavía no creaste ninguna clase.</div>`
+  }
+
+ </div>
+ `;
+}
+
+/* BIBLIOTECA FUNCIONAL */
+
+function pageFunctionalLibrary(){
+
+ const exercises=allFunctionalExercises();
+
+ return `
+ ${pageTitle("Biblioteca funcional","EJERCICIOS Y MOVIMIENTOS")}
+
+ <div class="card">
+  <input id="functionalSearch"
+   placeholder="Buscar ejercicio...">
+
+  <div class="field">
+   <label>Categoría</label>
+   <select id="functionalCategory">
+    <option value="">Todas</option>
+    ${functionalCategories.map(x=>`
+     <option value="${esc(x)}">${esc(x)}</option>
+    `).join("")}
+   </select>
+  </div>
+
+  <div class="field">
+   <label>Equipamiento</label>
+   <select id="functionalEquipment">
+    <option value="">Todos</option>
+    ${functionalEquipment.map(x=>`
+     <option value="${esc(x)}">${esc(x)}</option>
+    `).join("")}
+   </select>
+  </div>
+ </div>
+
+ <div class="card">
+  <h2>Agregar ejercicio</h2>
+
+  <form id="functionalExerciseForm">
+
+   ${field("Nombre","name","","text","required")}
+
+   ${selectField("Categoría","category",functionalCategories,"Fuerza")}
+
+   ${selectField("Equipamiento","equipment",functionalEquipment,"Peso corporal")}
+
+   ${selectField("Nivel","level",["Principiante","Intermedio","Avanzado"],"Principiante")}
+
+   ${field("Patrón de movimiento","pattern","")}
+
+   ${field("Variante o combinación","variant","")}
+
+   <div class="field">
+    <label>Descripción técnica</label>
+    <textarea name="description"></textarea>
+   </div>
+
+   <button class="btn">Guardar ejercicio</button>
+
+  </form>
+ </div>
+
+ <div class="card" id="functionalExerciseResults">
+
+  ${exercises.map(e=>`
+   <div class="exercise functional-exercise-item"
+    data-name="${esc(e.name.toLowerCase())}"
+    data-category="${esc(e.category)}"
+    data-equipment="${esc(e.equipment)}">
+
+    <b>${esc(e.name)}</b>
+
+    <p>${esc(e.category)} · ${esc(e.equipment)}</p>
+
+    <small>${esc(e.pattern||"")}</small>
+
+    ${e.custom?`
+     <button class="btn small danger"
+      data-action="functional-delete-exercise"
+      data-id="${esc(e.id)}">
+      Eliminar
+     </button>
+    `:""}
+
+   </div>
+  `).join("")}
+
+ </div>
+
+ <button class="btn secondary"
+  data-action="functional-back">
+  Volver
+ </button>
+ `;
+}
+
+/* BUSCADOR DE EJERCICIOS FUNCIONALES */
+
+function updateFunctionalResults(){
+
+ const search=(document.getElementById("functionalSearch")?.value||"").toLowerCase();
+ const category=document.getElementById("functionalCategory")?.value||"";
+ const equipment=document.getElementById("functionalEquipment")?.value||"";
+
+ document.querySelectorAll(".functional-exercise-item").forEach(el=>{
+
+  const matchesName=el.dataset.name.includes(search);
+  const matchesCategory=!category||el.dataset.category===category;
+  const matchesEquipment=!equipment||el.dataset.equipment===equipment;
+
+  el.style.display=matchesName&&matchesCategory&&matchesEquipment?"":"none";
+
+ });
+
+
+/* ==========================================
+   NAVEGACION Y ACCIONES DEL MODULO FUNCIONAL
+========================================== */
+
+/* FORMULARIO DE EJERCICIOS */
+
+document.addEventListener("submit",e=>{
+
+ const f=e.target;
+
+ if(f.id!=="functionalExerciseForm")return;
+
+ e.preventDefault();
+
+ const d=Object.fromEntries(new FormData(f).entries());
+
+ functionalExercises.push({
+  id:uid(),
+  name:d.name.trim(),
+  category:d.category,
+  equipment:d.equipment,
+  level:d.level,
+  pattern:d.pattern,
+  variant:d.variant,
+  description:d.description,
+  custom:true
+ });
+
+ save();
+ renderFunctionalLibrary();
+
+});
+
+/* NAVEGACION INTERNA */
+
+function renderFunctionalLibrary(){
+
+ page="funcional";
+ document.getElementById("app").innerHTML=pageFunctionalLibrary();
+
+}
+
+function renderFunctionalHome(){
+
+ page="funcional";
+ document.getElementById("app").innerHTML=pageFunctional();
+
+}
+
+/* CONSTRUCTOR DE CLASES FUNCIONALES */
+
+function createFunctionalClass(){
+
+ const newClass={
+  id:uid(),
+  name:"Nueva clase",
+  duration:60,
+  participants:1,
+  materials:[],
+  notes:"",
+  blocks:[]
+ };
+
+ functionalClasses.push(newClass);
+ save();
+ openFunctionalClass(newClass.id);
+}
+
+function openFunctionalClass(classId){
+
+ const currentClass=functionalClasses.find(c=>c.id===classId);
+
+ if(!currentClass)return;
+
+window.currentFunctionalClassId=classId;
+
+ const blocks=currentClass.blocks||[];
+
+ document.getElementById("app").innerHTML=`
+  ${pageTitle("Constructor de clase","DISEÑÁ TU SESIÓN DE ENTRENAMIENTO")}
+
+  <div class="panel">
+   <label>Nombre de la clase</label>
+   <input id="functionalClassName" value="${currentClass.name}">
+
+   <label>Duración total (minutos)</label>
+   <input id="functionalClassDuration" type="number" min="1" value="${currentClass.duration}">
+
+   <label>Cantidad de participantes</label>
+   <input id="functionalClassParticipants" type="number" min="1" value="${currentClass.participants}">
+
+   <label>Observaciones</label>
+   <textarea id="functionalClassNotes">${currentClass.notes||""}</textarea>
+
+   <h3>Bloques de entrenamiento</h3>
+
+   <div id="functionalBlocks">
+    ${blocks.map((b,i)=>`
+     <div class="panel">
+      <strong>${i+1}. ${b.name}</strong>
+      
+      <div style="margin-top:10px">
+ <label>Ejercicios del bloque</label>
+
+ ${(b.exercises||[]).map((ex,j)=>`
+  <div class="exercise-row">
+   <span>${ex.name}</span>
+  <span>${ex.dose||"Sin configurar"}</span>
+
+<input type="text"
+ placeholder="Ej: 12 repeticiones o 40 segundos"
+ value="${ex.dose||""}"
+ data-functional-dose="${i}-${j}">
+
+<input type="text"
+ placeholder="Observaciones"
+ value="${ex.notes||""}"
+ data-functional-notes="${i}-${j}">
+   <button type="button" data-functional-remove-exercise="${i}-${j}">×</button>
+  </div>
+ `).join("")}
+
+ <select data-functional-exercise-select="${i}">
+  <option value="">Seleccionar ejercicio...</option>
+  ${allFunctionalExercises().map(ex=>`
+   <option value="${ex.id}">${ex.name}</option>
+  `).join("")}
+ </select>
+
+ <button type="button" data-functional-add-exercise="${i}">
+  + Agregar ejercicio
+ </button>
+</div>
+      
+      <p>${b.method||"Sin método seleccionado"}</p>
+      <button type="button" data-functional-remove-block="${i}">Eliminar bloque</button>
+     </div>
+    `).join("")}
+   </div>
+
+   <label>Tipo de bloque</label>
+   <select id="functionalNewBlockType">
+    ${functionalBlockTypes.map(t=>`<option>${t}</option>`).join("")}
+   </select>
+
+   <label>Método de trabajo</label>
+   <select id="functionalNewBlockMethod">
+    ${functionalMethods.map(m=>`<option>${m}</option>`).join("")}
+   </select>
+
+   <button type="button" id="functionalAddBlock">+ Agregar bloque</button>
+   <button type="button" id="functionalSaveClass">Guardar clase</button>
+   <button type="button" id="functionalCancelClass">Volver</button>
+  </div>
+ `;
+
+}
+
+/* ACCIONES DEL CONSTRUCTOR FUNCIONAL */
+
+document.addEventListener("click",e=>{
+
+ const createBtn=e.target.closest('[data-action="functional-new-class"]');
+
+ if(createBtn){
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  createFunctionalClass();
+  return;
+ }
+
+ const addBtn=e.target.closest("#functionalAddBlock");
+
+ if(addBtn){
+
+  const classId=functionalClasses.find(c=>
+   c.id===functionalClasses[functionalClasses.length-1]?.id
+  )?.id;
+
+  const currentClass=functionalClasses.find(c=>
+   c.id===window.currentFunctionalClassId
+  );
+
+  const targetClass=currentClass||functionalClasses[functionalClasses.length-1];
+
+  if(!targetClass)return;
+
+  targetClass.blocks.push({
+   id:uid(),
+   name:document.getElementById("functionalNewBlockType").value,
+   method:document.getElementById("functionalNewBlockMethod").value,
+   rounds:3,
+   workSeconds:40,
+   restSeconds:20,
+   exercises:[],
+   notes:""
+  });
+
+  save();
+  openFunctionalClass(targetClass.id);
+  return;
+ }
+
+ const removeBtn=e.target.closest("[data-functional-remove-block]");
+
+ if(removeBtn){
+
+  const targetClass=functionalClasses.find(c=>
+   c.id===window.currentFunctionalClassId
+  )||functionalClasses[functionalClasses.length-1];
+
+  if(!targetClass)return;
+
+  targetClass.blocks.splice(Number(removeBtn.dataset.functionalRemoveBlock),1);
+  save();
+  openFunctionalClass(targetClass.id);
+  return;
+ }
+
+ const saveBtn=e.target.closest("#functionalSaveClass");
+
+ if(saveBtn){
+
+  const targetClass=functionalClasses.find(c=>
+   c.id===window.currentFunctionalClassId
+  )||functionalClasses[functionalClasses.length-1];
+
+  if(!targetClass)return;
+
+  targetClass.name=document.getElementById("functionalClassName").value;
+  targetClass.duration=Number(document.getElementById("functionalClassDuration").value)||60;
+  targetClass.participants=Number(document.getElementById("functionalClassParticipants").value)||1;
+  targetClass.notes=document.getElementById("functionalClassNotes").value;
+
+  save();
+  renderFunctionalHome();
+  return;
+ }
+
+ const cancelBtn=e.target.closest("#functionalCancelClass");
+
+ if(cancelBtn){
+  renderFunctionalHome();
+ }
+
+},true);
+
+/* GESTION DE EJERCICIOS POR BLOQUE */
+
+document.addEventListener("click",e=>{
+
+ const addBtn=e.target.closest("[data-functional-add-exercise]");
+
+ if(addBtn){
+
+  const classId=window.currentFunctionalClassId;
+  const currentClass=functionalClasses.find(c=>c.id===classId);
+
+  if(!currentClass)return;
+
+  const blockIndex=Number(addBtn.dataset.functionalAddExercise);
+  const select=document.querySelector(
+   `[data-functional-exercise-select="${blockIndex}"]`
+  );
+
+  if(!select||!select.value)return;
+
+  const exercise=allFunctionalExercises().find(
+   ex=>String(ex.id)===String(select.value)
+  );
+
+  if(!exercise)return;
+
+  if(!currentClass.blocks[blockIndex].exercises){
+   currentClass.blocks[blockIndex].exercises=[];
+  }
+
+  currentClass.blocks[blockIndex].exercises.push({
+   id:uid(),
+   exerciseId:exercise.id,
+   name:exercise.name,
+   dose:"",
+   notes:""
+  });
+
+  save();
+  openFunctionalClass(classId);
+  return;
+ }
+
+ const removeBtn=e.target.closest("[data-functional-remove-exercise]");
+
+ if(removeBtn){
+
+  const classId=window.currentFunctionalClassId;
+  const currentClass=functionalClasses.find(c=>c.id===classId);
+
+  if(!currentClass)return;
+
+  const [blockIndex,exerciseIndex]=
+   removeBtn.dataset.functionalRemoveExercise.split("-").map(Number);
+
+  currentClass.blocks[blockIndex].exercises.splice(exerciseIndex,1);
+
+  save();
+  openFunctionalClass(classId);
+ }
+
+},true);
+
+/* GUARDADO DE CONFIGURACION DE EJERCICIOS */
+
+document.addEventListener("input",e=>{
+
+ const doseInput=e.target.closest("[data-functional-dose]");
+ const notesInput=e.target.closest("[data-functional-notes]");
+
+ if(!doseInput&&!notesInput)return;
+
+ const field=doseInput||notesInput;
+ const [blockIndex,exerciseIndex]=
+  field.dataset.functionalDose?.split("-").map(Number)
+  ||field.dataset.functionalNotes.split("-").map(Number);
+
+ const currentClass=functionalClasses.find(
+  c=>c.id===window.currentFunctionalClassId
+ );
+
+ if(!currentClass)return;
+
+ const exercise=currentClass.blocks[blockIndex]?.exercises?.[exerciseIndex];
+
+ if(!exercise)return;
+
+ if(doseInput)exercise.dose=doseInput.value;
+ if(notesInput)exercise.notes=notesInput.value;
+
+ save();
+
+});
+
+/* FILTROS */
+
+document.addEventListener("input",e=>{
+
+ if(e.target.id==="functionalSearch"){
+  updateFunctionalResults();
+ }
+
+});
+
+document.addEventListener("change",e=>{
+
+ if(
+  e.target.id==="functionalCategory"||
+  e.target.id==="functionalEquipment"
+ ){
+  updateFunctionalResults();
+ }
+
+});
+
+/* ACCIONES */
+
+document.addEventListener("click",e=>{
+
+ const b=e.target.closest("[data-action]");
+ if(!b)return;
+
+ const action=b.dataset.action;
+ const id=b.dataset.id;
+
+ if(action==="functional-library"){
+  renderFunctionalLibrary();
+  return;
+ }
+
+ if(action==="functional-back"){
+  renderFunctionalHome();
+  return;
+ }
+
+ if(action==="functional-delete-exercise"){
+
+  if(!confirm("¿Eliminar este ejercicio personalizado?"))return;
+
+  functionalExercises=functionalExercises.filter(x=>x.id!==id);
+
+  save();
+  renderFunctionalLibrary();
+  return;
+
+ }
+
+ if(action==="functional-new-class"){
+  alert("El constructor de clases se incorpora en la siguiente etapa.");
+  return;
+ }
+
+});
+
+
+}
+
+
 /* ESTADÍSTICAS */
 
 function estadisticas(){
@@ -5084,7 +5762,15 @@ function viewSession(clientId,sessionId){
 
 function exportData(){
 
- const data={version:4,exportedAt:new Date().toISOString(),plans,customExercises,clients};
+ const data={
+ version:5,
+ exportedAt:new Date().toISOString(),
+ plans,
+ customExercises,
+ clients,
+ functionalExercises,
+ functionalClasses
+};
 
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
 
@@ -5121,6 +5807,12 @@ function importData(){
     customExercises=Array.isArray(d.customExercises)?d.customExercises:[];
 
     clients=Array.isArray(d.clients)?d.clients:[];
+
+functionalExercises=Array.isArray(d.functionalExercises)
+ ?d.functionalExercises:[];
+
+functionalClasses=Array.isArray(d.functionalClasses)
+ ?d.functionalClasses:[];
 
    }
 
