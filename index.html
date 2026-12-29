@@ -849,41 +849,37 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+
 const save=()=>{
 
  localStorage.setItem(KEYS.plans,JSON.stringify(plans));
-
  localStorage.setItem(KEYS.exercises,JSON.stringify(customExercises));
-
  localStorage.setItem(KEYS.clients,JSON.stringify(clients));
-
  localStorage.setItem(KEYS.functionalExercises,JSON.stringify(functionalExercises));
-
  localStorage.setItem(KEYS.functionalClasses,JSON.stringify(functionalClasses));
 
 };
+
+function normalize(){
 
  clients.forEach(c=>{
   c.id=c.id||uid();
 
   c.sessions=Array.isArray(c.sessions)?c.sessions:[];
-
   c.evaluations=Array.isArray(c.evaluations)?c.evaluations:[];
-
   c.objectives=Array.isArray(c.objectives)?c.objectives:[];
-
-  /* Compatibilidad con clientes de versiones anteriores */
 
   if(c.trainingPlan&&Array.isArray(c.trainingPlan.days)){
 
    c.trainingPlan.days.forEach(d=>{
 
-    d.id=d.id||uid();d.exercises=Array.isArray(d.exercises)?d.exercises:[];
+    d.id=d.id||uid();
+    d.exercises=Array.isArray(d.exercises)?d.exercises:[];
 
     d.exercises.forEach(e=>{
 
-     e.id=e.id||uid();e.series=Array.isArray(e.series)?e.series:[];
-
+     e.id=e.id||uid();
+     e.series=Array.isArray(e.series)?e.series:[];
      e.series=e.series.map(s=>({...s,type:s.type||"Efectiva"}));
 
     });
@@ -897,6 +893,9 @@ const save=()=>{
  save();
 
 }
+
+normalize();
+
 
 /* CADA CLIENTE TIENE SU PROPIA COPIA DE LA PLANIFICACIÓN */
 
