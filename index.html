@@ -898,8 +898,6 @@ const save=()=>{
 
 }
 
-normalize();
-
 /* CADA CLIENTE TIENE SU PROPIA COPIA DE LA PLANIFICACIÓN */
 
 function ensureClientPlan(c){
@@ -5813,7 +5811,7 @@ functionalClasses=Array.isArray(d.functionalClasses)
 
    }
 
-   normalize();selectedPlan=null;selectedClient=null;clientPlanEditing=false;
+   selectedPlan=null;selectedClient=null;clientPlanEditing=false;
 
    alert("Copia de seguridad importada.");render();
 
