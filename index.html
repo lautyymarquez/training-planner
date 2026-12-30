@@ -2294,6 +2294,88 @@ const defaultExercises=[
 ];
 
 
+/* TP - AMPLIACION DEPURADA DE FUERZA */
+
+const extraStrengthExercises = [
+
+ // PECHO
+ ["Press Larsen","Pectorales","Barra","Avanzado","Tríceps"],
+ ["Press de banca con mancuernas en el suelo","Pectorales","Mancuernas","Intermedio","Tríceps"],
+ ["Press unilateral en el suelo","Pectorales","Mancuernas","Intermedio","Tríceps"],
+ ["Press de pecho en polea de pie","Pectorales","Poleas","Intermedio","Tríceps"],
+ ["Flexiones con liberación de manos","Pectorales","Peso corporal","Avanzado","Tríceps"],
+
+ // ESPALDA
+ ["Remo Meadows","Espalda","Barra","Avanzado","Bíceps"],
+ ["Remo con barra agarre supino","Espalda","Barra","Intermedio","Bíceps"],
+ ["Remo con pecho apoyado en banco inclinado","Espalda","Mancuernas","Intermedio","Bíceps"],
+ ["Jalón unilateral medio arrodillado","Espalda","Poleas","Intermedio","Bíceps"],
+ ["Dominada escapular","Espalda","Peso corporal","Intermedio",""],
+
+ // HOMBROS
+ ["Press landmine unilateral","Hombros","Barra","Intermedio","Tríceps"],
+ ["Press de hombros alternado","Hombros","Mancuernas","Intermedio","Tríceps"],
+ ["Elevación lateral parcial","Hombros","Mancuernas","Intermedio",""],
+ ["Rotación externa de hombro en polea","Hombros","Poleas","Principiante",""],
+ ["Remo posterior con cuerda","Hombros","Poleas","Intermedio","Espalda"],
+
+ // BÍCEPS
+ ["Curl de bíceps en banco inclinado unilateral","Bíceps","Mancuernas","Intermedio","Antebrazos"],
+ ["Curl de bíceps con barra en banco Scott","Bíceps","Barra","Intermedio","Antebrazos"],
+ ["Curl de bíceps con banda elástica","Bíceps","Bandas elásticas","Principiante",""],
+ ["Curl isométrico de bíceps","Bíceps","Mancuernas","Intermedio",""],
+
+ // TRÍCEPS
+ ["Extensión de tríceps con banda por encima de la cabeza","Tríceps","Bandas elásticas","Principiante",""],
+ ["Extensión de tríceps en polea cruzada","Tríceps","Poleas","Intermedio",""],
+ ["Press Tate","Tríceps","Mancuernas","Avanzado","Pectorales"],
+
+ // CUÁDRICEPS
+ ["Sentadilla ciclista","Cuádriceps","Mancuernas","Intermedio",""],
+ ["Sentadilla Anderson","Cuádriceps","Barra","Avanzado","Glúteos"],
+ ["Sentadilla con pausa en multipower","Cuádriceps","Máquinas","Intermedio","Glúteos"],
+ ["Step down unilateral","Cuádriceps","Peso corporal","Intermedio","Glúteos"],
+ ["Extensión terminal de rodilla","Cuádriceps","Bandas elásticas","Principiante",""],
+
+ // ISQUIOTIBIALES
+ ["Curl femoral deslizante unilateral","Isquiotibiales","Peso corporal","Avanzado","Glúteos"],
+ ["Bisagra de cadera unilateral con banda","Isquiotibiales","Bandas elásticas","Intermedio","Glúteos"],
+ ["Peso muerto rumano en posición B-stance","Isquiotibiales","Mancuernas","Intermedio","Glúteos"],
+
+ // GLÚTEOS
+ ["Hip thrust con pausa isométrica","Glúteos","Barra","Intermedio","Isquiotibiales"],
+ ["Extensión de cadera en polea con rodilla flexionada","Glúteos","Poleas","Intermedio",""],
+ ["Frog pumps","Glúteos","Peso corporal","Principiante",""],
+ ["Abducción de cadera acostado","Glúteos","Peso corporal","Principiante",""],
+
+ // CORE
+ ["Plancha Copenhagen","Abdominales","Peso corporal","Avanzado","Aductores"],
+ ["Plancha con arrastre de disco","Abdominales","Discos","Intermedio",""],
+ ["Body saw","Abdominales","Peso corporal","Avanzado",""],
+ ["Carry unilateral por encima de la cabeza","Cuerpo completo","Mancuernas","Avanzado","Abdominales"],
+
+ // POTENCIA
+ ["Hang power snatch","Cuerpo completo","Barra","Avanzado",""],
+ ["Muscle snatch","Cuerpo completo","Barra","Avanzado",""],
+ ["Clean pull desde bloques","Cuerpo completo","Barra","Avanzado",""],
+ ["Salto horizontal","Cuerpo completo","Peso corporal","Intermedio",""],
+ ["Salto lateral con estabilización","Cuerpo completo","Peso corporal","Intermedio",""],
+ ["Lanzamiento rotacional de balón medicinal","Cuerpo completo","Otros","Intermedio",""]
+];
+
+const strengthNames = new Set(
+ defaultExercises.map(e=>e[0].toLowerCase().trim())
+);
+
+extraStrengthExercises.forEach(e=>{
+ const key=e[0].toLowerCase().trim();
+ if(!strengthNames.has(key)){
+  defaultExercises.push(e);
+  strengthNames.add(key);
+ }
+});
+
+
 function allExercises(){
 
  return [
@@ -3925,9 +4007,130 @@ const defaultFunctionalExercises = [
  {name:"Skipping",category:"Coordinación",equipment:"Peso corporal",level:"Principiante",pattern:"Locomoción"},
  {name:"Salto en el lugar",category:"Pliometría",equipment:"Peso corporal",level:"Principiante",pattern:"Salto"},
  {name:"Sentadilla + press",category:"Combinaciones",equipment:"Mancuernas",level:"Intermedio",pattern:"Combinado"},
- {name:"Remo con mancuerna",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Tracción horizontal"},
+ {name:"Remo con mancuerna",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Tracción 
+
  {name:"Thruster",category:"Potencia",equipment:"Mancuernas",level:"Avanzado",pattern:"Combinado"}
 ];
+
+/* TP - AMPLIACION DE BIBLIOTECA FUNCIONAL */
+
+const extraFunctionalExercises = [
+
+ // FUERZA Y MOVIMIENTOS INDIVIDUALES
+ {name:"Sentadilla sumo con mancuerna",category:"Fuerza",equipment:"Mancuernas",level:"Principiante",pattern:"Dominante de rodilla"},
+ {name:"Sentadilla con pausa",category:"Fuerza",equipment:"Peso corporal",level:"Intermedio",pattern:"Dominante de rodilla"},
+ {name:"Sentadilla búlgara",category:"Fuerza",equipment:"Mancuernas",level:"Avanzado",pattern:"Unilateral"},
+ {name:"Sentadilla lateral profunda",category:"Movilidad",equipment:"Peso corporal",level:"Intermedio",pattern:"Unilateral"},
+ {name:"Estocada caminando",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Unilateral"},
+ {name:"Estocada atrás con déficit",category:"Fuerza",equipment:"Mancuernas",level:"Avanzado",pattern:"Unilateral"},
+ {name:"Peso muerto sumo con kettlebell",category:"Fuerza",equipment:"Kettlebell",level:"Intermedio",pattern:"Bisagra de cadera"},
+ {name:"Peso muerto a una pierna",category:"Estabilidad",equipment:"Mancuernas",level:"Intermedio",pattern:"Unilateral"},
+ {name:"Buenos días con banda",category:"Fuerza",equipment:"Bandas elásticas",level:"Intermedio",pattern:"Bisagra de cadera"},
+ {name:"Puente de glúteos unilateral",category:"Fuerza",equipment:"Peso corporal",level:"Intermedio",pattern:"Dominante de cadera"},
+ {name:"Flexiones con desplazamiento lateral",category:"Fuerza",equipment:"Peso corporal",level:"Avanzado",pattern:"Empuje horizontal"},
+ {name:"Flexiones inclinadas",category:"Fuerza",equipment:"Peso corporal",level:"Principiante",pattern:"Empuje horizontal"},
+ {name:"Flexiones con rodillas apoyadas",category:"Fuerza",equipment:"Peso corporal",level:"Principiante",pattern:"Empuje horizontal"},
+ {name:"Remo renegado",category:"Fuerza",equipment:"Mancuernas",level:"Avanzado",pattern:"Tracción horizontal"},
+ {name:"Remo inclinado con dos mancuernas",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Tracción horizontal"},
+ {name:"Press militar de pie",category:"Fuerza",equipment:"Mancuernas",level:"Intermedio",pattern:"Empuje vertical"},
+ {name:"Press unilateral medio arrodillado",category:"Estabilidad",equipment:"Mancuernas",level:"Intermedio",pattern:"Empuje vertical"},
+ {name:"Curl de bíceps alternado",category:"Fuerza",equipment:"Mancuernas",level:"Principiante",pattern:"Aislamiento"},
+ {name:"Extensión de tríceps con banda",category:"Fuerza",equipment:"Bandas elásticas",level:"Principiante",pattern:"Aislamiento"},
+
+ // POTENCIA Y PLIOMETRÍA
+ {name:"Salto horizontal con caída estabilizada",category:"Pliometría",equipment:"Peso corporal",level:"Intermedio",pattern:"Salto"},
+ {name:"Saltos laterales sobre línea",category:"Pliometría",equipment:"Peso corporal",level:"Principiante",pattern:"Salto"},
+ {name:"Saltos alternados en estocada",category:"Pliometría",equipment:"Peso corporal",level:"Avanzado",pattern:"Salto"},
+ {name:"Salto al cajón con bajada controlada",category:"Pliometría",equipment:"Cajón",level:"Intermedio",pattern:"Salto"},
+ {name:"Salto vertical con contramovimiento",category:"Potencia",equipment:"Peso corporal",level:"Intermedio",pattern:"Salto"},
+ {name:"Lanzamiento de balón medicinal al suelo",category:"Potencia",equipment:"Pelota medicinal",level:"Intermedio",pattern:"Lanzamiento"},
+ {name:"Lanzamiento frontal de balón medicinal",category:"Potencia",equipment:"Pelota medicinal",level:"Intermedio",pattern:"Lanzamiento"},
+ {name:"Lanzamiento lateral contra pared",category:"Potencia",equipment:"Pelota medicinal",level:"Intermedio",pattern:"Rotación"},
+ {name:"Swing ruso con kettlebell",category:"Potencia",equipment:"Kettlebell",level:"Intermedio",pattern:"Bisagra de cadera"},
+
+ // COORDINACIÓN, VELOCIDAD Y LOCOMOCIÓN
+ {name:"Skipping alto",category:"Coordinación",equipment:"Peso corporal",level:"Principiante",pattern:"Locomoción"},
+ {name:"Skipping bajo",category:"Coordinación",equipment:"Peso corporal",level:"Principiante",pattern:"Locomoción"},
+ {name:"Talones a glúteos",category:"Coordinación",equipment:"Peso corporal",level:"Principiante",pattern:"Locomoción"},
+ {name:"Desplazamiento lateral con toque de suelo",category:"Coordinación",equipment:"Conos",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Carrera en zigzag",category:"Velocidad",equipment:"Conos",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Aceleración y frenada",category:"Velocidad",equipment:"Conos",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Carrera con cambio de dirección",category:"Velocidad",equipment:"Conos",level:"Avanzado",pattern:"Locomoción"},
+ {name:"Paso cruzado lateral",category:"Coordinación",equipment:"Peso corporal",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Escalera: dos apoyos por espacio",category:"Coordinación",equipment:"Escalera de coordinación",level:"Principiante",pattern:"Locomoción"},
+ {name:"Escalera: entrada y salida lateral",category:"Coordinación",equipment:"Escalera de coordinación",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Escalera: patrón in-in-out-out",category:"Coordinación",equipment:"Escalera de coordinación",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Saltos unipodales alternados",category:"Pliometría",equipment:"Peso corporal",level:"Avanzado",pattern:"Unilateral"},
+
+ // ESTABILIDAD Y ZONA MEDIA
+ {name:"Plancha con toque de hombros",category:"Zona media",equipment:"Peso corporal",level:"Intermedio",pattern:"Anti-rotación"},
+ {name:"Plancha con desplazamiento adelante y atrás",category:"Zona media",equipment:"Peso corporal",level:"Intermedio",pattern:"Estabilidad"},
+ {name:"Plancha lateral con rotación",category:"Zona media",equipment:"Peso corporal",level:"Intermedio",pattern:"Rotación"},
+ {name:"Bear plank",category:"Estabilidad",equipment:"Peso corporal",level:"Intermedio",pattern:"Estabilidad"},
+ {name:"Bear crawl",category:"Locomoción",equipment:"Peso corporal",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Bird dog con pausa",category:"Estabilidad",equipment:"Peso corporal",level:"Principiante",pattern:"Estabilidad"},
+ {name:"Dead bug con banda",category:"Zona media",equipment:"Bandas elásticas",level:"Intermedio",pattern:"Estabilidad"},
+ {name:"Pallof press",category:"Zona media",equipment:"Bandas elásticas",level:"Intermedio",pattern:"Anti-rotación"},
+ {name:"Caminata del granjero",category:"Estabilidad",equipment:"Mancuernas",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Caminata unilateral con carga",category:"Estabilidad",equipment:"Kettlebell",level:"Intermedio",pattern:"Anti-rotación"},
+
+ // COMBINACIONES DE TREN INFERIOR
+ {name:"Estocada adelante + regreso + estocada lateral",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Unilateral combinado"},
+ {name:"Estocada atrás + elevación de rodilla + equilibrio",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Unilateral combinado"},
+ {name:"Sentadilla + estocada atrás alternada",category:"Combinaciones",equipment:"Mancuernas",level:"Intermedio",pattern:"Dominante de rodilla"},
+ {name:"Sentadilla + salto vertical + estabilización",category:"Combinaciones",equipment:"Peso corporal",level:"Avanzado",pattern:"Pliometría"},
+ {name:"Estocada caminando + rotación de tronco",category:"Combinaciones",equipment:"Pelota medicinal",level:"Intermedio",pattern:"Rotación"},
+ {name:"Estocada lateral + regreso + sentadilla",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Unilateral combinado"},
+ {name:"Peso muerto rumano + remo inclinado",category:"Combinaciones",equipment:"Mancuernas",level:"Intermedio",pattern:"Bisagra y tracción"},
+ {name:"Peso muerto + sentadilla goblet",category:"Combinaciones",equipment:"Kettlebell",level:"Intermedio",pattern:"Combinado"},
+ {name:"Sentadilla sumo + elevación de talones",category:"Combinaciones",equipment:"Mancuernas",level:"Principiante",pattern:"Dominante de rodilla"},
+ {name:"Step up + elevación de rodilla",category:"Combinaciones",equipment:"Cajón",level:"Intermedio",pattern:"Unilateral combinado"},
+ {name:"Sentadilla lateral + estocada atrás",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Unilateral combinado"},
+ {name:"Puente de glúteos + abducción + pausa",category:"Combinaciones",equipment:"Bandas elásticas",level:"Intermedio",pattern:"Dominante de cadera"},
+
+ // COMBINACIONES GLOBALES
+ {name:"Burpee + salto vertical",category:"Combinaciones",equipment:"Peso corporal",level:"Avanzado",pattern:"Cuerpo completo"},
+ {name:"Sentadilla + press de hombros",category:"Combinaciones",equipment:"Mancuernas",level:"Intermedio",pattern:"Combinado"},
+ {name:"Estocada + curl de bíceps + press",category:"Combinaciones",equipment:"Mancuernas",level:"Avanzado",pattern:"Combinado"},
+ {name:"Thruster con barra",category:"Combinaciones",equipment:"Barra",level:"Avanzado",pattern:"Combinado"},
+ {name:"Kettlebell swing + sentadilla goblet",category:"Combinaciones",equipment:"Kettlebell",level:"Avanzado",pattern:"Bisagra y sentadilla"},
+ {name:"Peso muerto + remo + extensión de cadera",category:"Combinaciones",equipment:"Mancuernas",level:"Avanzado",pattern:"Bisagra y tracción"},
+ {name:"Flexión + toque de hombros + desplazamiento",category:"Combinaciones",equipment:"Peso corporal",level:"Avanzado",pattern:"Empuje y estabilidad"},
+ {name:"Mountain climber + flexión",category:"Combinaciones",equipment:"Peso corporal",level:"Avanzado",pattern:"Acondicionamiento"},
+ {name:"Bear crawl + desplazamiento lateral",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Locomoción"},
+ {name:"Clean + press con mancuerna",category:"Combinaciones",equipment:"Mancuernas",level:"Avanzado",pattern:"Potencia"},
+ {name:"Farmer walk + estocadas caminando",category:"Combinaciones",equipment:"Mancuernas",level:"Avanzado",pattern:"Locomoción"},
+ {name:"Skipping + desplazamiento lateral",category:"Combinaciones",equipment:"Conos",level:"Intermedio",pattern:"Coordinación"},
+ {name:"Carrera + frenada + salida lateral",category:"Combinaciones",equipment:"Conos",level:"Avanzado",pattern:"Velocidad"},
+ {name:"Plancha + remo unilateral",category:"Combinaciones",equipment:"Mancuernas",level:"Avanzado",pattern:"Anti-rotación"},
+ {name:"Pallof press + sentadilla",category:"Combinaciones",equipment:"Bandas elásticas",level:"Intermedio",pattern:"Anti-rotación"},
+ {name:"Sit up + press con balón",category:"Combinaciones",equipment:"Pelota medicinal",level:"Intermedio",pattern:"Zona media"},
+ {name:"Bird dog + flexión de brazos",category:"Combinaciones",equipment:"Peso corporal",level:"Avanzado",pattern:"Estabilidad y empuje"},
+ {name:"Plancha lateral + elevación de cadera",category:"Combinaciones",equipment:"Peso corporal",level:"Intermedio",pattern:"Estabilidad"}
+];
+
+// Evitar duplicados por nombre, tanto en los ejercicios predeterminados
+// como en los personalizados guardados.
+const functionalNameKey = name =>
+ String(name||"").normalize("NFD")
+ .replace(/[\u0300-\u036f]/g,"")
+ .toLowerCase().trim()
+ .replace(/\s+/g," ");
+
+const existingFunctionalNames = new Set(
+ [
+  ...defaultFunctionalExercises,
+  ...functionalExercises
+ ].map(e=>functionalNameKey(e.name))
+);
+
+extraFunctionalExercises.forEach(ex=>{
+ const key=functionalNameKey(ex.name);
+ if(!existingFunctionalNames.has(key)){
+  defaultFunctionalExercises.push(ex);
+  existingFunctionalNames.add(key);
+ }
+});
 
 /* EJERCICIOS DISPONIBLES */
 
