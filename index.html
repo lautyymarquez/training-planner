@@ -866,6 +866,19 @@ function normalize(){
   c.id=c.id||uid();
 
   c.sessions=Array.isArray(c.sessions)?c.sessions:[];
+  c.sessions=c.sessions.filter(s=>s&&typeof s==="object");
+
+c.sessions.forEach(s=>{
+ s.exercises=Array.isArray(s.exercises)?s.exercises:[];
+
+ s.exercises=s.exercises.filter(e=>e&&typeof e==="object");
+
+ s.exercises.forEach(e=>{
+  e.series=Array.isArray(e.series)?e.series:[];
+  e.series=e.series.filter(x=>x&&typeof x==="object");
+  e.series=e.series.map(x=>({...x,type:x.type||"Efectiva"}));
+ });
+});
   c.evaluations=Array.isArray(c.evaluations)?c.evaluations:[];
   c.objectives=Array.isArray(c.objectives)?c.objectives:[];
 
