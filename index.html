@@ -778,6 +778,14 @@ const KEYS={
  functionalExercises:"tp_functional_exercises_v1",
  functionalClasses:"tp_functional_classes_v1"
 };
+function read(key, fallback){
+ try{
+  const value=localStorage.getItem(key);
+  return value===null ? fallback : JSON.parse(value);
+ }catch(error){
+  return fallback;
+ }
+}
 let plans=read(KEYS.plans,[]);
 
 let customExercises=read(KEYS.exercises,[]);
