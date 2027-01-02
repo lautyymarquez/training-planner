@@ -759,7 +759,6 @@ input:focus,select:focus,textarea:focus {
 <main id="app"></main>
 
 <footer>TP TRAINING PLANNER · Tus datos se guardan en este navegador</footer>
-</footer>
 
 <script>
 window.addEventListener("error", function(e) {
@@ -768,9 +767,6 @@ window.addEventListener("error", function(e) {
 </script>
 
 <script>
-"use strict";
-<script>
-
 "use strict";
 
 /* DATOS Y COMPATIBILIDAD */
@@ -782,13 +778,6 @@ const KEYS={
  functionalExercises:"tp_functional_exercises_v1",
  functionalClasses:"tp_functional_classes_v1"
 };
-
-const read=(key,fallback)=>{
-
- try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch(e){return fallback}
-
-};
-
 let plans=read(KEYS.plans,[]);
 
 let customExercises=read(KEYS.exercises,[]);
