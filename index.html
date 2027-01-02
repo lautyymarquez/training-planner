@@ -862,39 +862,43 @@ const save=()=>{
 
 function normalize(){
 
+ clients=clients.filter(c=>c&&typeof c==="object"&&!Array.isArray(c));
+
  clients.forEach(c=>{
+
   c.id=c.id||uid();
 
   c.sessions=Array.isArray(c.sessions)?c.sessions:[];
-  c.sessions=c.sessions.filter(s=>s&&typeof s==="object");
-
-c.sessions.forEach(s=>{
- s.exercises=Array.isArray(s.exercises)?s.exercises:[];
-
- s.exercises=s.exercises.filter(e=>e&&typeof e==="object");
-
- s.exercises.forEach(e=>{
-  e.series=Array.isArray(e.series)?e.series:[];
-  e.series=e.series.filter(x=>x&&typeof x==="object");
-  e.series=e.series.map(x=>({...x,type:x.type||"Efectiva"}));
- });
-});
   c.evaluations=Array.isArray(c.evaluations)?c.evaluations:[];
   c.objectives=Array.isArray(c.objectives)?c.objectives:[];
 
+  c.sessions=c.sessions.filter(s=>s&&typeof s==="object");
+
+  c.sessions.forEach(s=>{
+   s.exercises=Array.isArray(s.exercises)?s.exercises:[];
+   s.exercises=s.exercises.filter(e=>e&&typeof e==="object");
+
+   s.exercises.forEach(e=>{
+    e.series=Array.isArray(e.series)?e.series:[];
+    e.series=e.series.filter(x=>x&&typeof x==="object");
+   });
+  });
+
   if(c.trainingPlan&&Array.isArray(c.trainingPlan.days)){
+
+   c.trainingPlan.days=c.trainingPlan.days.filter(d=>d&&typeof d==="object");
 
    c.trainingPlan.days.forEach(d=>{
 
     d.id=d.id||uid();
     d.exercises=Array.isArray(d.exercises)?d.exercises:[];
+    d.exercises=d.exercises.filter(e=>e&&typeof e==="object");
 
     d.exercises.forEach(e=>{
-
      e.id=e.id||uid();
      e.series=Array.isArray(e.series)?e.series:[];
+     e.series=e.series.filter(s=>s&&typeof s==="object");
      e.series=e.series.map(s=>({...s,type:s.type||"Efectiva"}));
-
     });
 
    });
@@ -903,7 +907,11 @@ c.sessions.forEach(s=>{
 
  });
 
- save();
+ try{
+  save();
+ }catch(error){
+  console.error("Error al guardar los datos:",error);
+ }
 
 }
 
